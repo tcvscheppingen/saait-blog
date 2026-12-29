@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html dir="ltr" lang="en">
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+	<meta http-equiv="Content-Language" content="en" />
+	<meta name="viewport" content="width=device-width" />
+	<meta name="keywords" content="blog, computers, linux, digital-minimalism " />
+	<meta name="description" content="Search privately with SearXNG" />
+	<meta name="author" content="Thymen van Scheppingen " />
+	<meta name="generator" content="saait (https://git.codemadness.org/saait/file/README.html)" />
+	<title>How to Host your own Search Engine with Docker - Thymen van Scheppingen </title>
+	<link rel="stylesheet" href="style.css" type="text/css" media="screen" />
+	<link rel="stylesheet" href="print.css" type="text/css" media="print" />
+	<link rel="alternate" href="atom.xml" type="application/atom+xml" title="Thymen van Scheppingen  Atom Feed" />
+	<link rel="alternate" href="atom_content.xml" type="application/atom+xml" title="Thymen van Scheppingen  Atom Feed with content" />
+	<link rel="icon" href="/favicon.png" type="image/png" />
+</head>
+<body>
+	<nav id="menuwrap">
+		<table id="menu" width="100%" border="0">
+		<tr>
+			<td id="links" align="left">
+				<a href="index.html">Blog</a> |
+			</td>
+			<td id="links-contact" align="right">
+				<span class="hidden"> | </span>
+				<a href="feeds.html">Feeds</a> |
+				<a href="mailto:thymen@tutamail.com ">Mail</a>
+			</td>
+		</tr>
+		</table>
+	</nav>
+	<hr class="hidden" />
+	<main id="mainwrap">
+		<div id="main">
+			<article>
+<header>
+	<h1>How to Host your own Search Engine with Docker</h1>
+	<p>
+	<strong>Last modification on </strong> <time>Jun 24 2026</time>
+	</p>
+</header>
+
+<p>If you don't want to use a search engine that is hosted by <a href="/blog/how-to-leave-big-tech/">a big company like Google or Microsoft</a>, you can host your own search engine with SearXNG.
+SearXNG is a meta-search engine that aggregates results from different search engines. This is better in terms of privacy compared to using those search engines directly.</p>
+<p>I use SearXNG just locally on my machine, but you can of course host this yourself. In fact, you can also use a publicly hosted instance of SearXNG. This tutorial is limited to just a simple localhost instance of SearXNG.</p>
+<p>To get started with hosting a local instance of SearXNG, you will need Docker installed on your machine.</p>
+<blockquote><p>In some cases your SearXNG instance might be blocked by an engine after having received too many requests from your server.</p>
+</blockquote>
+<h2>Setup</h2>
+<ol>
+<li>Create the environment:</li>
+</ol>
+<p><code></code>`bash
+<h1>Create the environment and configuration directories</h1>
+<p>mkdir -p ./searxng/core-config/
+cd ./searxng/</p>
+</p>
+<h1>Fetch the latest compose template</h1>
+<p>curl -fsSL \
+<pre><code>-O https://raw.githubusercontent.com/searxng/searxng/master/container/docker-compose.yml \
+-O https://raw.githubusercontent.com/searxng/searxng/master/container/.env.example
+</code></pre>
+<p><code></code>`</p>
+</p>
+<ol>
+<li>Copy the .env.example file and edit the values as needed:</li>
+</ol>
+<p><code>`bash
+cp -i .env.example .env
+vim .env
+</code>`</p>
+<ol>
+<li>Start the services:</li>
+</ol>
+<p><code>`bash
+docker compose up -d
+</code>`</p>
+<ol>
+<li>You can open SearXNG by navigating to <code>localhost:8080</code> (or whatever port you have configured):</li>
+</ol>
+<p><img src="../../assets/searxng-screenshot.jpg" alt="'SearXNG screenshot'" /></p>
+
+			</article>
+		</div>
+	</main>
+</body>
+</html>

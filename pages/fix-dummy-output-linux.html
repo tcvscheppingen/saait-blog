@@ -1,0 +1,60 @@
+<p>My laptop is a slightly older HP laptop from 2018 that works great, apart from the battery not holding any charge. I recently switched from <a href="/blog/artix-install-full-disk-encryption/">Artix</a> to CachyOS and had some problems with my sound. The installation only detected an NVIDIA device for sound output and otherwise showed the infamous <em>dummy output</em>.</p>
+<p>After some searching I found a solution that worked for me. There were a lot of forum posts that helped solve the problem for many users, but not for me. 
+I wanted to document my solution so I can easily reproduce it in case I need to fix my sound again after re-installing Linux. It might help you too.</p>
+<hr />
+<h3>Step 1: Check kernel drivers</h3>
+<p>Use <code>lspci -k | grep -i audio</code> to check which kernel drivers are in use and which are available.
+In my case the kernel was using SOF drivers instead of the legacy Intel drivers. </p>
+<h3>Step 2: Force the Legacy Intel Audio Driver</h3>
+<p>We will create a modprobe configuration rule to force the kernel to bypass the buggy SOF/SST drivers, fall back to the stable <code>snd-hda-intel</code> driver, and disable digital microphone conflicts that often cause hardware lockups.</p>
+<ol>
+<li><p>Open (or create) a custom kernel module configuration file:
+<code>`bash
+sudo vim /etc/modprobe.d/intel-audio-fix.conf
+</code>`</p>
+</li>
+<li><p>Adding the following lines to the file solved it for me, but it might be different for you depending on the output of the command in step 1.
+<code>`text
+options snd-intel-dspcfg dsp_driver=1
+</code>`</p>
+</li>
+<li><p>Save and exit the editor.</p>
+</li>
+</ol>
+<h3>Step 3: Update the Initramfs</h3>
+<p>Because Linux distributions load audio drivers extremely early during the boot phase via a RAM disk, you must update your system's boot image so it registers the new configuration file immediately.</p>
+<p>Run the command that matches your Linux distribution:</p>
+<ul>
+<li>For Ubuntu, Debian, Pop!_OS, Linux Mint:
+<code>`bash
+sudo update-initramfs -u
+</code>`</li>
+<li>For Arch Linux, Artix, CachyOS, Manjaro:
+<code>`bash
+sudo mkinitcpio -P
+</code>`</li>
+</ul>
+<h3>Step 4: Perform a Cold Reboot</h3>
+<p>For the changes to take effect on the hardware and PCI controller level, completely restart your machine:
+<code>`bash
+sudo reboot
+</code>`</p>
+<hr />
+<h3>Verification</h3>
+<p>Once your system boots back up, verify that the kernel now properly communicates with your hardware:</p>
+<ol>
+<li><p>Verify ALSA Devices:
+<code>`bash
+aplay -l
+</code>`
+Your internal Intel audio device should now be clearly listed as a playback card.</p>
+</li>
+<li><p>Verify Sound Server Status:
+<code>`bash
+wpctl status   # For PipeWire systems
+# OR
+pactl info     # For PulseAudio systems
+</code>`
+The "Dummy Output" should be gone, replaced by your actual laptop speakers and headphone jack. Hopefully this post helped you in solving sound issues in your Linux installation.</p>
+</li>
+</ol>

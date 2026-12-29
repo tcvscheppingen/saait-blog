@@ -1,0 +1,11 @@
+Jul 15 2026T00:00:00Z	Why I don&#39;t use a smartwatch to track my runs: https://thymen.dev /why-i-dont-use-a-smartwatch.html
+Jun 27 2026T00:00:00Z	Use technology as tools, not as toys: https://thymen.dev /tools-not-toys.html
+Jun 29 2026T00:00:00Z	How to setup NeoVim for Java with AstroVim and remote debugging: https://thymen.dev /set-up-neovim-java.html
+Jul 7 2026T00:00:00Z	A few tools that will make MacOS more useful: https://thymen.dev /make-mac-more-like-linux.html
+Jun 25 2026T00:00:00Z	Do you need to be online all the time?: https://thymen.dev /less-screentime-more-privacy.html
+nov 10 2026T00:00:00Z	How learning Rust made me like programming again: https://thymen.dev /learning-rust.html
+Jul 24 2026T00:00:00Z	How to spend less time online: https://thymen.dev /how-to-spend-less-time-online.html
+Sep 24 2026T00:00:00Z	How to leave Big Tech and reclaim (some of) your privacy: https://thymen.dev /how-to-leave-big-tech.html
+Jun 24 2026T00:00:00Z	How to Host your own Search Engine with Docker: https://thymen.dev /how-to-host-your-own-search-engine.html
+Jul 23 2026T00:00:00Z	How to fix dummy output in Linux: https://thymen.dev /fix-dummy-output-linux.html
+Jul 14 2026T00:00:00Z	How to install Artix Linux with full disk encryption: https://thymen.dev /artix-install-full-disk-encryption.html

@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html dir="ltr" lang="en">
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+	<meta http-equiv="Content-Language" content="en" />
+	<meta name="viewport" content="width=device-width" />
+	<meta name="keywords" content="blog, computers, linux, digital-minimalism " />
+	<meta name="description" content="A guide on how to install Artix Linux with full disk encryption" />
+	<meta name="author" content="Thymen van Scheppingen " />
+	<meta name="generator" content="saait (https://git.codemadness.org/saait/file/README.html)" />
+	<title>How to install Artix Linux with full disk encryption - Thymen van Scheppingen </title>
+	<link rel="stylesheet" href="style.css" type="text/css" media="screen" />
+	<link rel="stylesheet" href="print.css" type="text/css" media="print" />
+	<link rel="alternate" href="atom.xml" type="application/atom+xml" title="Thymen van Scheppingen  Atom Feed" />
+	<link rel="alternate" href="atom_content.xml" type="application/atom+xml" title="Thymen van Scheppingen  Atom Feed with content" />
+	<link rel="icon" href="/favicon.png" type="image/png" />
+</head>
+<body>
+	<nav id="menuwrap">
+		<table id="menu" width="100%" border="0">
+		<tr>
+			<td id="links" align="left">
+				<a href="index.html">Blog</a> |
+			</td>
+			<td id="links-contact" align="right">
+				<span class="hidden"> | </span>
+				<a href="feeds.html">Feeds</a> |
+				<a href="mailto:thymen@tutamail.com ">Mail</a>
+			</td>
+		</tr>
+		</table>
+	</nav>
+	<hr class="hidden" />
+	<main id="mainwrap">
+		<div id="main">
+			<article>
+<header>
+	<h1>How to install Artix Linux with full disk encryption</h1>
+	<p>
+	<strong>Last modification on </strong> <time>Jul 14 2026</time>
+	</p>
+</header>
+
+<p>I recently replaced Linux Mint with Artix and runit as my init system.
+The tutorial I followed was <a href="https://videos.lukesmith.xyz/w/n1cMQYYzwPoegM2oXfz2iC">this video by Luke Smith</a>.
+It shows how to install Artix with full disk encryption. This post is a written version of that tutorial,
+with some troubleshooting of problems that I personally ran into during the installation.
+If you don't want to do all of this by hand, I have also written <a href="/blog/artix-auto-installer/">a script that automates the installation</a>.</p>
+<p>This guide is aimed at installing Artix on a UEFI system. If you are using legacy boot you can follow along with the video.</p>
+<h3>Download the ISO and create a bootable USB.</h3>
+<p>I downloaded the base ISO with runit from <a href="https://artixlinux.org/">artixlinux.org</a>, but you can choose a different option as well.</p>
+<p>After the download is finished, insert a USB into your computer and run</p>
+<p><code>`bash
+lsblk
+</code>`</p>
+<p>This will list drives; find your USB.<br />  
+Then run the following command as root to write the ISO to the USB. Make sure you select the right device:</p>
+<p><code>`bash
+# Replace /dev/sdc with the actual USB and also replace the ISO name.
+dd if=artix-base-runit-20260402-x86_64.iso of=/dev/sdc status=progress bs=2M
+sync
+</code>`</p>
+<p>After this has finished, reboot your PC and open the boot option. Getting to the boot options is different for different PCs.
+Usually you rapidly press a key like ESC, F2, F9 or DEL while the computer is booting.
+Select the USB to boot from.</p>
+<p>Once you are booted from the USB you can login as <code>root</code> with password <code>artix</code></p>
+<p>Before you continue the installation, you should check whether your system has legacy boot or UEFI.
+Run the following command, if it returns no results, that means your system has legacy boot, if it returns anything, that means your system has UEFI.</p>
+<p><code>`bash
+ls /sys/firmware/efi/efivars
+</code>`</p>
+<h3>Create partitions</h3>
+<p>You will create two partitions. The first partition will be 1GB in size. This partition will be used to boot from and decrypt your disk.
+The second partition will be encrypted, this is the partition you will install Artix to.</p>
+<p>First we will create the boot partition.
+Run <code>lsblk</code> to identify on which drive you want to install Artix.</p>
+<p>Then run the following to format the disk, make sure to use the right device.</p>
+<p><code>`bash
+# replace 'sdc' with the disk you choose to install the OS on.
+fdisk /dev/sdc
+</code>`</p>
+<p>This will start the fdisk utility. Press <code>d</code> to delete partitions that are already on the disk.
+You might need to press <code>d</code> multiple times, depending on the number of partitions on the disk.</p>
+<p>To create the boot partition, press <code>n</code> to add a new partition. You can use the default values for <em>partition number</em> and <em>first sector</em>.
+For the <em>last sector</em> you will enter <code>+1G</code> to create a partition of 1GB.</p>
+<p>Then create a second partition for the OS by pressing <code>n</code> again. You can choose the default options.
+When fdisk asks whether you want to remove the signature you can answer yes. Note that this will erase all existing data on the disk.</p>
+<p>When you are done press <code>w</code> to write the new partitions. When you run <code>lsblk</code> again you should see the two partitions you created.</p>
+<p>Next we will need a filesystem on the boot partition.
+Run the following command to create a FAT32 filesystem:</p>
+<p><code>`bash
+# replace 'sdc1' with the boot partition.
+mkfs.vfat -F 32 /dev/sdc1
+</code>`</p>
+<p>When you create an encrypted partition, it is best practice to completely wipe the drive.
+This can take multiple hours to complete. If you choose to do this, run the command:</p>
+<p><code>`bash
+# replace 'sdc2' with the OS partition.
+dd if=/dev/urandom of=/dev/sdc2
+</code>`</p>
+<p>Next we encrypt the OS partition. It will prompt you for a password, obviously you don't choose something easily guessable.</p>
+<p><code>`bash
+# replace 'sdc2' with the OS partition
+cryptsetup luksFormat /dev/sdc2
+</code>`</p>
+<p>Before you can proceed to actual installation of Artix, you need to decrypt the OS partition.
+Run the following command and enter the password:</p>
+<p><code>`bash
+# replace 'partitionname' with a name for your partition.
+cryptsetup open /dev/sdc2 partitionname
+</code>`</p>
+<p>Create a filesystem and mount the partitions:</p>
+<p><code>`bash
+mkfs.btrfs /dev/mapper/partitionname
+mount /dev/mapper/partitionname /mnt
+</code>`</p>
+<p>Create a boot directory and mount the boot partition:</p>
+<p><code>`bash
+mkdir /mnt/boot
+mount /dev/sdc1 /mnt/boot
+</code>`</p>
+<p>If you run <code>lsblk</code> again you should see that both partitions now have a mountpoint.</p>
+<p>After you have created the partitions, filesystems and mountpoints, you can get started with the actual installation.
+If your pc is connected to the internet via an ethernet cable, you can skip the WiFi setup instructions.</p>
+<h3>Connect to wifi</h3>
+<p>Run the following command to set up a wpa passphrase:</p>
+<p><code>`bash
+wpa_passphrase "YOUR_SSID" "YOUR_PASSWORD" &gt; /etc/wpa_supplicant/wpa_supplicant.conf
+</code>`</p>
+<p>Then start the <code>wpa_supplicant</code> to connect to WiFi:</p>
+<p><code>`bash
+wpa_supplicant -B -i wlan0 -c /etc/wpa_supplicant/wpa_supplicant.conf
+</code>`</p>
+<p>Get an IP address:</p>
+<p><code>`bash
+dhcpcd wlan0
+</code>`</p>
+<p>Verify internet connection:</p>
+<p><code>`bash
+ping -c 3 duckduckgo.com
+</code>`</p>
+<h3>Installing Artix Linux</h3>
+<p>To install the necessary packages run the following command:</p>
+<p><code>`bash
+basestrap -i /mnt base base-devel runit elogind-runit linux linux-firmware grub networkmanager networkmanager-runit cryptsetup lvm2 lvm2-runit neovim vim efibootmgr
+</code>`</p>
+<p>Next start a session on the system that you are installing Artix on:</p>
+<p><code>`bash
+artix-chroot /mnt bash
+</code>`</p>
+<p>To set a timezone on the system you can run the following command:</p>
+<p><code>`bash
+ln -s /usr/share/zoneinfo/path/to/timezone /etc/localtime
+</code>`</p>
+<p>You can also see which timezones are available by running <code>ls -l</code> on the timezone directory:</p>
+<p><code>`bash
+ls -l /usr/share/zoneinfo
+</code>`</p>
+<p>Sync the hardware clock:</p>
+<p><code>`bash
+hwclock --systohc
+</code>`</p>
+<p>To set a language and locale you must edit <code>/etc/locale.gen</code> and uncomment the locales you wish to use.</p>
+<p><code>`bash
+vim /etc/locale.gen
+</code>`</p>
+<p>Then generate locales:</p>
+<p><code>`bash
+locale-gen
+</code>`</p>
+<p>Then edit <code>locale.conf</code> to add a language:</p>
+<p><code>`bash
+vim /etc/locale.conf
+</code>`</p>
+<p>Add the following lines:</p>
+<p><code>`bash
+LANG="en_US.UTF-8" # Or other language
+LC_COLLATE="C"
+</code>`</p>
+<p>The next steps will configure the hostname and hosts file:
+Set the hostname for the system:</p>
+<p><code>`bash
+echo "yourhostname" &gt; /etc/hostname
+</code>`</p>
+<p>Add localhost to the <code>/etc/hosts</code> file:</p>
+<p><code>`bash
+vim /etc/hosts
+</code>`</p>
+<p>Add the following lines to the hosts file if they are not already present:</p>
+<p><code>`bash
+127.0.0.1  localhost
+::1        localhost
+127.0.1.1  yourhostname.localdomain yourhostname
+</code>`</p>
+<p>After that you can enable the network manager:
+<em>This step will be different depending on the init system you have chosen. The command below works for <code>runit</code></em></p>
+<p><code>`bash
+ln -s /etc/runit/sv/NetworkManager /etc/runit/runsvdir/current/
+</code>`</p>
+<p>To set a password for the root user, enter this command:</p>
+<p><code>`bash
+pass
+</code>`</p>
+<p>This will prompt you to enter a password and repeat it for confirmation.</p>
+<p>You can also create an optional secondary user by running <code>useradd</code> and <code>pass</code> again and specifying a username:</p>
+<p><code>`bash
+useradd -G wheel -m yourusername
+pass yourusername
+</code>`</p>
+<h3>Decrypt drive when booting</h3>
+<p>When the system is booting, it should prompt you for your decryption password.
+To enable this, we need to make a few changes.</p>
+<p>First edit <code>/etc/mkinitcpio.conf</code></p>
+<p><code>`bash
+vim /etc/mkinitcpio.conf
+</code>`</p>
+<p>Scroll down to the list that contains the list of HOOKS.
+Add the following hooks somewhere near the end of hooks:</p>
+<p><code>`bash
+HOOKS=(... encrypt lvm2)
+</code>`</p>
+<p>Then update mkinitcpio:</p>
+<p><code>`bash
+mkinitcpio -p linux
+</code>`</p>
+<p>The next steps are somewhat tricky, so pay close attention. I would recommend following the video version of the tutorial for this section.
+<a href="https://videos.lukesmith.xyz/w/n1cMQYYzwPoegM2oXfz2iC?start=30m59s">Video</a></p>
+<p>We need to get the UUIDs of the disks and output them to grub.
+Make sure to use double <code>&gt;&gt;</code> instead of single <code>&gt;</code> to append to the file instead of overwriting:</p>
+<p><code>`bash
+lsblk -f &gt;&gt; /mnt/etc/default/grub
+</code>`</p>
+<p>Then run the following to generate <code>fstab</code> so the boot drive can be mounted:</p>
+<p><code>`bash
+fstabgen -U /mnt &gt;&gt; /mnt/etc/fstab
+</code>`</p>
+<p>Now edit the grub file that has the UUIDs added to it:</p>
+<p><code>`bash
+vim /etc/default/grub
+</code>`</p>
+<p>The output from <code>lsblk -f &gt;&gt; /mnt/etc/default/grub</code> is at the bottom of the file.
+You need the UUID of the encrypted disk and also the UUID of the decrypted part of that disk.
+Move these UUIDs somewhere to the top of the file near <code>GRUB_CMDLINE_LINUX_DEFAULT=...</code> and comment them out with <code>#</code> so they don't break anything.</p>
+<p>Edit that line by adding the UUIDs like so:</p>
+<p><code>`bash
+# &lt;existing items&gt; is a placeholder, don't add it.
+GRUB_CMDLINE_LINUX_DEFAULT=&lt;existing items&gt; cryptdevice=UUID=&lt;add UUID of encrypted partition&gt;:&lt;the name of your encrypted partition&gt; root=UUID=&lt;add UUID of decrypted partition&gt;
+</code>`</p>
+<p><em>Make sure to clean up any other output from <code>lsblk -f</code> as this will mess up your grub file</em></p>
+<p>The next step is to install GRUB. The video from Luke Smith shows how to do this for Legacy boot.
+Below are the steps for UEFI boot:</p>
+<p>Create an <code>efi</code> boot directory and mount it:</p>
+<p><code>`bash
+mkdir -p /boot/efi
+mount /dev/sda1 /boot/efi
+</code>`</p>
+<p>Then run the <code>grub-install</code> command:</p>
+<p><code>`bash
+grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=grub
+</code>`</p>
+<p>Then make the GRUB configuration:</p>
+<p><code>`bash
+grub-mkconfig -o /boot/grub/grub.cfg
+</code>`</p>
+<p>You are now done with installing Artix Linux, congratulations.
+Take out the installation USB drive and reboot the system:</p>
+<p><code>`bash
+reboot
+</code>`</p>
+<p>If everything has gone according to plan, you should be able to login with your user.</p>
+<h3>Setting up wifi after installation</h3>
+<p>After completing the installation, I set up an internet connection by starting the network service:</p>
+<p>*This step will be different depending on the init system you choose, I chose <code>runit</code>.</p>
+<p><code>`bash
+ln -s /etc/runit/sv/NetworkManager /etc/runit/runsvdir/current/
+</code>`</p>
+<p>After that I connected to wifi by running the following command:</p>
+<p><code>`bash
+nmtui
+</code>`</p>
+<h3>Installing a window manager</h3>
+<p>Right now the Artix installation has no graphical interface. You can use a window manager or desktop environment of your choosing.
+I like to use LARBS to install DWM as a window manager alongside some other applications like a web browser and file manager.</p>
+<p>Run the following commands to get the LARBS installation script and start it:</p>
+<p><code>`bash
+curl -LO larbs.xyz/larbs.sh
+sh larbs.sh
+</code>`</p>
+<p>LARBS will guide you through the setup and when it is done you will have a basic window manager.
+You can press <code>super + F1</code> to open a document with some documentation for DWM and other applications that were installed through LARBS.</p>
+<h3>Troubleshooting outdated PGP keyrings</h3>
+<p>When I was installing Artix, I had an outdated keyring on the ISO.
+It took multiple attempts to install my packages with <code>basestrap</code></p>
+<p>I first tried to update the package databases:</p>
+<p><code>`bash
+pacman -Sy
+</code>`</p>
+<p>Then I tried to install the new keyrings:</p>
+<p><code>`bash
+pacman -S artix-keyring archlinux-keyring
+</code>`</p>
+<p>After that I tried to reset PGP and initialize the keyring:</p>
+<p><code>`bash
+killall gpg-agent
+rm -rf /etc/pacman.d/gnupg
+pacman-key --init
+pacman-key --populate artix archlinux
+</code>`</p>
+<p>Then I tried to synchronize the time and retried installing the keyrings:</p>
+<p><code>`bash
+ntpd -qg
+</code>`</p>
+<p>Finally I disabled signature verification altogether:</p>
+<p><code>`bash
+nano /etc/pacman.conf
+</code>`</p>
+<p><code>`bash
+# I edited the SigLevel for multiple levels by setting it to Never
+SigLevel = Never
+LocalFileSigLevel = Never
+RemoteFileSigLevel = Never
+</code>`</p>
+<p>Then I was able to install the packages using basestrap</p>
+<h3>Sources</h3>
+<ul>
+<li><a href="https://videos.lukesmith.xyz/w/n1cMQYYzwPoegM2oXfz2iC">Artix install video by Luke Smith</a></li>
+<li><a href="https://artixlinux.org/">artixlinux.org</a></li>
+<li><a href="https://larbs.xyz/">larbs.xyz</a></li>
+</ul>
+
+			</article>
+		</div>
+	</main>
+</body>
+</html>

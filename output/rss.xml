@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"
+  xmlns:content="http://purl.org/rss/1.0/modules/content/"
+  xmlns:dc="http://purl.org/dc/elements/1.1/">
+<channel>
+	<title>Thymen van Scheppingen </title>
+	<description>blog with various projects and articles about computer-related things</description>
+	<link>https://thymen.dev </link>
+<item>
+	<title>Why I don&#39;t use a smartwatch to track my runs</title>
+	<link>https://thymen.dev /why-i-dont-use-a-smartwatch.html</link>
+	<guid>https://thymen.dev /why-i-dont-use-a-smartwatch.html</guid>
+	<dc:date>Jul 15 2026T00:00:00Z</dc:date>
+	<author>Thymen van Scheppingen </author>
+	<description>Why I choose to run with a simple Casio instead of a smartwatch</description>
+</item>
+<item>
+	<title>Use technology as tools, not as toys</title>
+	<link>https://thymen.dev /tools-not-toys.html</link>
+	<guid>https://thymen.dev /tools-not-toys.html</guid>
+	<dc:date>Jun 27 2026T00:00:00Z</dc:date>
+	<author>Thymen van Scheppingen </author>
+	<description>Use technology to do useful things</description>
+</item>
+<item>
+	<title>How to setup NeoVim for Java with AstroVim and remote debugging</title>
+	<link>https://thymen.dev /set-up-neovim-java.html</link>
+	<guid>https://thymen.dev /set-up-neovim-java.html</guid>
+	<dc:date>Jun 29 2026T00:00:00Z</dc:date>
+	<author>Thymen van Scheppingen </author>
+	<description>Set up the NeoVim editor for developing Java applications</description>
+</item>
+<item>
+	<title>A few tools that will make MacOS more useful</title>
+	<link>https://thymen.dev /make-mac-more-like-linux.html</link>
+	<guid>https://thymen.dev /make-mac-more-like-linux.html</guid>
+	<dc:date>Jul 7 2026T00:00:00Z</dc:date>
+	<author>Thymen van Scheppingen </author>
+	<description>Make MacOS feel like Linux and make it less of a pain to use</description>
+</item>
+<item>
+	<title>Do you need to be online all the time?</title>
+	<link>https://thymen.dev /less-screentime-more-privacy.html</link>
+	<guid>https://thymen.dev /less-screentime-more-privacy.html</guid>
+	<dc:date>Jun 25 2026T00:00:00Z</dc:date>
+	<author>Thymen van Scheppingen </author>
+	<description>An obvious way to reduce data harvesting</description>
+</item>
+<item>
+	<title>How learning Rust made me like programming again</title>
+	<link>https://thymen.dev /learning-rust.html</link>
+	<guid>https://thymen.dev /learning-rust.html</guid>
+	<dc:date>nov 10 2026T00:00:00Z</dc:date>
+	<author>Thymen van Scheppingen </author>
+	<description>Why I am learning a new programming language</description>
+</item>
+<item>
+	<title>How to spend less time online</title>
+	<link>https://thymen.dev /how-to-spend-less-time-online.html</link>
+	<guid>https://thymen.dev /how-to-spend-less-time-online.html</guid>
+	<dc:date>Jul 24 2026T00:00:00Z</dc:date>
+	<author>Thymen van Scheppingen </author>
+	<description>A brief guide to spending more time offline.</description>
+</item>
+<item>
+	<title>How to leave Big Tech and reclaim (some of) your privacy</title>
+	<link>https://thymen.dev /how-to-leave-big-tech.html</link>
+	<guid>https://thymen.dev /how-to-leave-big-tech.html</guid>
+	<dc:date>Sep 24 2026T00:00:00Z</dc:date>
+	<author>Thymen van Scheppingen </author>
+	<description>In this post I will share some ways to leave big tech and regain control over your data</description>
+</item>
+<item>
+	<title>How to Host your own Search Engine with Docker</title>
+	<link>https://thymen.dev /how-to-host-your-own-search-engine.html</link>
+	<guid>https://thymen.dev /how-to-host-your-own-search-engine.html</guid>
+	<dc:date>Jun 24 2026T00:00:00Z</dc:date>
+	<author>Thymen van Scheppingen </author>
+	<description>Search privately with SearXNG</description>
+</item>
+<item>
+	<title>How to fix dummy output in Linux</title>
+	<link>https://thymen.dev /fix-dummy-output-linux.html</link>
+	<guid>https://thymen.dev /fix-dummy-output-linux.html</guid>
+	<dc:date>Jul 23 2026T00:00:00Z</dc:date>
+	<author>Thymen van Scheppingen </author>
+	<description>A quick tutorial on how to fix sound problems in Linux</description>
+</item>
+<item>
+	<title>How to install Artix Linux with full disk encryption</title>
+	<link>https://thymen.dev /artix-install-full-disk-encryption.html</link>
+	<guid>https://thymen.dev /artix-install-full-disk-encryption.html</guid>
+	<dc:date>Jul 14 2026T00:00:00Z</dc:date>
+	<author>Thymen van Scheppingen </author>
+	<description>A guide on how to install Artix Linux with full disk encryption</description>
+</item>
+</channel>
+</rss>
