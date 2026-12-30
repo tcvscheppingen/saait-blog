@@ -1,4 +1,4 @@
-My laptop is a slightly older HP laptop from 2018 that works great, apart from the battery not holding any charge. I recently switched from [Artix](/blog/artix-install-full-disk-encryption/) to CachyOS and had some problems with my sound. The installation only detected an NVIDIA device for sound output and otherwise showed the infamous _dummy output_.
+My laptop is a slightly older HP laptop from 2018 that works great, apart from the battery not holding any charge. I recently switched from [Artix](artix-install-full-disk-encryption.html) to CachyOS and had some problems with my sound. The installation only detected an NVIDIA device for sound output and otherwise showed the infamous _dummy output_.
 
 After some searching I found a solution that worked for me. There were a lot of forum posts that helped solve the problem for many users, but not for me. 
 I wanted to document my solution so I can easily reproduce it in case I need to fix my sound again after re-installing Linux. It might help you too.
@@ -15,14 +15,14 @@ In my case the kernel was using SOF drivers instead of the legacy Intel drivers.
 We will create a modprobe configuration rule to force the kernel to bypass the buggy SOF/SST drivers, fall back to the stable `snd-hda-intel` driver, and disable digital microphone conflicts that often cause hardware lockups.
 
 1. Open (or create) a custom kernel module configuration file:
-   ```bash
+   ``
    sudo vim /etc/modprobe.d/intel-audio-fix.conf
-   ```
+   ``
 
 2. Adding the following lines to the file solved it for me, but it might be different for you depending on the output of the command in step 1.
-   ```text
+   ``
    options snd-intel-dspcfg dsp_driver=1
-   ```
+   ``
 
 3. Save and exit the editor.
 
@@ -32,19 +32,19 @@ Because Linux distributions load audio drivers extremely early during the boot p
 Run the command that matches your Linux distribution:
 
 * For Ubuntu, Debian, Pop!_OS, Linux Mint:
-  ```bash
+  ``
   sudo update-initramfs -u
-  ```
+  ``
 * For Arch Linux, Artix, CachyOS, Manjaro:
-  ```bash
+  ``
   sudo mkinitcpio -P
-  ```
+  ``
 
 ### Step 4: Perform a Cold Reboot
 For the changes to take effect on the hardware and PCI controller level, completely restart your machine:
-```bash
+``
 sudo reboot
-```
+``
 
 ---
 
@@ -53,15 +53,15 @@ sudo reboot
 Once your system boots back up, verify that the kernel now properly communicates with your hardware:
 
 1. Verify ALSA Devices:
-   ```bash
+   ``
    aplay -l
-   ```
+   ``
    Your internal Intel audio device should now be clearly listed as a playback card.
 
 2. Verify Sound Server Status:
-   ```bash
+   ``
    wpctl status   # For PipeWire systems
    # OR
    pactl info     # For PulseAudio systems
-   ```
+   ``
    The "Dummy Output" should be gone, replaced by your actual laptop speakers and headphone jack. Hopefully this post helped you in solving sound issues in your Linux installation.

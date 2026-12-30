@@ -5,40 +5,40 @@ _Note: this guide is aimed at macOS users, but most things will apply to Linux._
 
 1. Make a backup of your current nvim config
 
-```bash
+``
 mv ~/.config/nvim ~/.config/nvim.bak
-```
+``
 
 2. Clean neovim folders
 
-```bash
-mv ~/.local/share/nvim ~/.local/share/nvim.bak
-mv ~/.local/state/nvim ~/.local/state/nvim.bak
-mv ~/.cache/nvim ~/.cache/nvim.bak
-```
+``
+mv ~/.local/share/nvim ~/.local/share/nvim.bak  
+mv ~/.local/state/nvim ~/.local/state/nvim.bak  
+mv ~/.cache/nvim ~/.cache/nvim.bak  
+``
 
 3. Clone the AstroNvim repository.
 
-```bash
-git clone --depth 1 https://github.com/AstroNvim/template ~/.config/nvim
-rm -rf ~/.config/nvim/.git
-nvim
-```
+``
+git clone --depth 1 https://github.com/AstroNvim/template ~/.config/nvim  
+rm -rf ~/.config/nvim/.git  
+nvim  
+``
 
-4. Install the Java LSP. Open nvim and enter `:LspInstall java`
+4. Install the Java LSP. Open nvim and enter :LspInstall java
 
-5. Install the language parser. Enter `:TSInstall java`
+5. Install the language parser. Enter :TSInstall java
 
-6. Download `lombok.jar` for lombok annotations support.
+6. Download lombok.jar for lombok annotations support.
 
-```bash
+``
 mkdir -p ~/Library/Application\ Support/lombok
 curl -o ~/Library/Application\ Support/lombok/lombok.jar https://projectlombok.org/downloads/lombok.jar
-```
+``
 
-7. Add the Lombok filepath to `~/.config/nvim/lua/plugins/astrolsp.lua`
+7. Add the Lombok filepath to ~/.config/nvim/lua/plugins/astrolsp.lua
 
-```lua
+``
 ---@type LazySpec
 return {
 "AstroNvim/astrolsp",
@@ -106,17 +106,17 @@ opts = {
   end,
 },
 }
-```
+``
 
 Now you should have code completion for Java, as well as Lombok annotation recognition.
 
 If you are running a Java application in Docker, you can use remote debugging with NeoVim.
 I won't go into the details about how to set up your application for Docker, but I will show you how to set up NeoVim.
 
-1. Open NeoVim and run `:MasonInstall java-debug-adapter`.
-2. Create or edit `~/.config/nvim/lua/plugins/astrodap.lua`:
+1. Open NeoVim and run :MasonInstall java-debug-adapter.
+2. Create or edit ~/.config/nvim/lua/plugins/astrodap.lua:
 
-```lua
+``
 return {
   "mfussenegger/nvim-dap",
   dependencies = {
@@ -138,18 +138,18 @@ return {
     }
   end,
 }
-```
+``
 
-3. Add Java Community Pack to `~/.config/nvim/lua/plugins/community.lua`
+3. Add Java Community Pack to ~/.config/nvim/lua/plugins/community.lua
 
-```lua
+``
 ---@type LazySpec
 return {
   "AstroNvim/astrocommunity",
   { import = "astrocommunity.pack.lua" },
   { import = "astrocommunity.pack.java" },
 }
-```
+``
 
 4. Quit NeoVim and reopen to load the configs.
 5. Open a Java project and set a breakpoint `<Leader>db` and launch your Java application with Docker.
