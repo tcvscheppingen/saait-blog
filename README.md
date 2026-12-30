@@ -10,9 +10,9 @@ Use the flag `--remove-frontmatter` to remove the frontmatter from the markdown 
 
 ## Convert markdown to HTML
 
-Use `conver-pages.sh` to convert markdown files in the `pages` folder to html.  
+Use `convert-pages.sh` to convert markdown files in the `pages` folder to html.  
 This requires [smu](https://github.com/Gottox/smu)
 
-Use the following command to generate the site:
+Use the following command to generate the site:  
 `find pages -type f -name '*.cfg' -print0 | sort -zr | xargs -0 saait`
 
